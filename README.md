@@ -25,7 +25,9 @@ The site is published with **GitHub Pages** by the `pages` workflow
 (`.github/workflows/pages.yml`; Settings → Pages → source = *GitHub Actions*).
 
 - **Every push and PR** runs a lychee link check over `index.html`,
-  `README.md`, and `docs/gaps.md`. A broken link fails the run.
+  `README.md`, and `docs/gaps.md`. If anything fails, it waits two minutes and
+  checks once more (lychee doesn't retry a 503 itself); links still broken on
+  the second pass fail the run.
 - **Pushes to `main`** deploy only after the link check passes. Only
   `index.html` and `style.css` are published — no Jekyll, so README and
   `docs/` are not rendered onto the site.
@@ -62,8 +64,8 @@ attributes on its `<img>` in `index.html` to keep layout shift at zero.
   - **ccr** — `cargo install ccr` (crates.io, v0.2.x). Nicknames + bookmarks,
     live-session detection, scriptable CLI (`list` / `path` / `show` /
     `export --format json` / `stats`). Never modifies session files.
-  - **agx** — `cargo install agx-tui` (crates.io, v0.2.x; the binary is `agx`).
-    `agx-mcp` (MCP server) publishes alongside.
+  - **agx** — `cargo install agx-tui` (crates.io, v0.4.x; the binary is `agx`).
+    `agx-mcp` (MCP server, v0.2.x) publishes alongside.
   - **sift** — `cargo install sift-tui` (crates.io, v0.1.x; the binary is `sift`).
     Publishes as `sift-tui` because the bare `sift` crate name is taken.
   - **holdout** — `cargo install holdout` (crates.io, v0.1.x). Unix-only
