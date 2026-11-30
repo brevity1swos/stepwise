@@ -26,10 +26,15 @@ commit / PR. When the page adds a new claim, the claim must come with
 its gap row here — the landing page is not allowed to be ahead of
 this document.
 
-**Last audited:** 2026-11-14 against crates.io (ccr 0.2.9, agx-tui 0.4.0,
-agx-mcp 0.2.4, sift-tui 0.1.1, holdout 0.1.1): sub-gap 2a closed (agx
-exports `tool_call_id`); `agx subagents` and its claim check added as
-Gap 10. Previous: 2026-10-26 (holdout added as the
+**Last audited:** 2026-11-30 against crates.io (ccr 0.2.9, agx-tui 0.4.0,
+agx-mcp 0.2.5, sift-tui 0.1.1, holdout 0.1.1) and the release-tag
+sources: ccr `v` is not feature-detected (Gap 7); `sift accept
+--by-commit` is a dry run without `--apply`; sift `ai-help`, CLAUDE.md
+injection, and sibling version checks marked shipped; holdout `--json`
+audited; agx MSRV, opt-in protobuf, and holdout platform claims
+corrected. Previous: 2026-11-14 (sub-gap 2a closed: agx
+exports `tool_call_id`; `agx subagents` and its claim check added as
+Gap 10). Previous: 2026-10-26 (holdout added as the
 fourth tool; sift `state` / `export` / `doctor` / `fsck` and the `t`
 hand-off marked shipped; agx `--jump-to` / `doctor` / `agx-mcp` marked
 shipped; ccr `export --format json` marked shipped; license and platform claims
@@ -72,14 +77,15 @@ surface, and reaches for it reflexively.
 | Artifact | ccr | agx | sift | holdout |
 |---|---|---|---|---|
 | `docs/agent-guide.md` | &mdash; open | shipped | shipped | &mdash; open |
-| `--ai-help` flag | open | open | open | open |
-| Project CLAUDE.md injection via `init` | open | open | open | open |
+| AI-help dump to stdout | open | open | shipped (`sift ai-help`) | open |
+| Project CLAUDE.md injection via `init` | open | open | shipped | open |
 | Dogfood log of agent reflex-use | open | open | open | open (one controlled trial) |
 
 **Closes when:** (a) `ccr/docs/agent-guide.md` and
-`holdout/docs/agent-guide.md` exist alongside agx&rsquo;s and sift&rsquo;s, (b) each tool has an `--ai-help` stdout
-dump, (c) `ccr init` (new) / `agx init` / `sift init` optionally drop
-a stanza into the project&rsquo;s CLAUDE.md, and (d) a 20-session
+`holdout/docs/agent-guide.md` exist alongside agx&rsquo;s and sift&rsquo;s, (b) ccr, agx, and holdout have a stdout
+dump like `sift ai-help`, (c) `ccr init` / `agx init` / `holdout init`
+(all new) optionally drop a stanza into the project&rsquo;s CLAUDE.md as
+`sift init` already does, and (d) a 20-session
 dogfood in a fresh Claude Code project shows assistants reaching for
 the commands unprompted at least ~50% of applicable occasions.
 
@@ -101,7 +107,7 @@ schemas.&rdquo;
 | `ccr export <id> --format json` | &mdash; open | &mdash; open | &mdash; open | **shipped**, unversioned |
 | `ccr list --json` (proposed) | &mdash; open | &mdash; | &mdash; | not shipped &mdash; `ccr list` today emits plain text only |
 | `ccr` session-record schema | &mdash; open | &mdash; | &mdash; | not shipped &mdash; would formalize the `Session` shape (tool, id, cwd, title, last_activity, preview) for downstream consumers |
-| `holdout grade --json` | &mdash; open | &mdash; open | &mdash; open | **shipped**, unversioned |
+| `holdout grade` / `verify` / `properties` `--json` | &mdash; open | &mdash; open | &mdash; open | **shipped**, unversioned |
 
 ### Sub-gap 2a — `tool_use_id` on agx export (closed)
 
@@ -138,7 +144,11 @@ Candidate consumers that would close this gap:
 
 **Kill criterion from sift ROADMAP 1.7.2:** if `sift export --format
 json` has no consumer within 6 months of shipping, sift drops its
-schema-stability commitment.
+schema-stability commitment. **Decision due:** the export landed on sift
+`main` on 2026-04-19 and was first published in sift-tui 0.1.0 on
+2026-06-06, so the window closes 2026-12-06 counted from publication and
+closed 2026-10-19 counted from the merge. No consumer exists as of this
+audit.
 
 ---
 
@@ -187,9 +197,9 @@ whether the behavior changed review decisions.
 | Tool | Shipped machine output | Gaps |
 |---|---|---|
 | ccr | `ccr list` / `path` / `show` / `stats` (plain text), `ccr export --format json` | No JSON on `list` — agents can&rsquo;t query the session index programmatically; no structured errors |
-| agx | `--summary`, `--export md|html|json|trajectory-openai`, `corpus --json|--jsonl` | `--summary` is human-formatted (no JSON twin); no structured errors |
-| sift | `--json` on `list`, `log`, `status`, `history`, `state`, `doctor`, `fsck`; `export --format json` | Not every subcommand has `--json`; structured error shapes (e.g. `{"error": "no_entries_for_turn", "turn": 99}`) not yet a convention |
-| holdout | exit codes + `--json` on `grade` | JSON parity across `verify` / `properties` / `watch` unaudited; no structured errors; no MCP server |
+| agx | `--summary`, `--export md\|html\|json\|trajectory-openai`, `corpus --json\|--jsonl`, `--json` on `subagents` / `doctor` | `--summary` is human-formatted (no JSON twin); no structured errors |
+| sift | `--json` on `list`, `log`, `diff`, `status`, `history`, `state`, `doctor`, `fsck`; `export --format json` | No `--json` on `accept`, `revert`, `sweep`, `gc`; structured error shapes (e.g. `{"error": "no_entries_for_turn", "turn": 99}`) not yet a convention |
+| holdout | exit codes + `--json` on `grade`, `verify`, `properties` | No `--json` on `watch`, `record`, `seal`; no structured errors; no TUI; no MCP server |
 
 **Closes when:** every subcommand an agent might reasonably call has
 a `--json` (or `--format json`) twin, and error paths emit structured
@@ -199,19 +209,24 @@ envelopes instead of human prose.
 
 ## Gap 7 — Feature detection and graceful degradation
 
-**Claim:** &ldquo;Missing sibling &rarr; status-bar install hint, not
-a hard failure.&rdquo;
+**Claim (design rule):** a missing sibling means a status-bar install
+hint, not a hard failure. The page names ccr&rsquo;s `v` as the exception.
 
 **Reality:**
 
-- ccr&rsquo;s `v`-to-agx hand-off is feature-detected (shipped).
+- ccr&rsquo;s `v`-to-agx hand-off is **not** feature-detected (checked in
+  ccr 0.2.9): `v` closes the picker and spawns agx; if agx is missing,
+  ccr exits with an error that includes an install link.
+- sift&rsquo;s `t` is feature-detected: missing agx shows a status-bar
+  install hint and stays in the TUI.
 - sift `doctor` ships (agx / rgx sibling detection, `--json`).
 - agx `doctor` ships (version, features, sift / rgx / agx-mcp
   availability).
 - ccr and holdout have no `doctor` equivalent.
-- None of the tools version-parse their siblings for compat checks.
+- sift parses agx&rsquo;s version and checks it against a minimum (0.1.0).
+  agx `doctor` reports sibling versions without a compat check.
 
-**Closes when:** each tool ships a `doctor` (or equivalent) that
+**Closes when:** ccr checks for agx before leaving the picker, and each tool ships a `doctor` (or equivalent) that
 probes for siblings on `PATH`, parses their `--version`, and reports
 whether each sibling&rsquo;s CLI surface meets the minimum-supported
 contract from `suite-conventions.md` §5 (kept in
@@ -291,7 +306,7 @@ sift, alerts without `--live`) needs its PR merged first.
 | Page section | Honest today? |
 |---|---|
 | Intro / thesis | Yes (recast as hypothesis, not shipped claim). |
-| ccr tool card | Yes. `v`-to-agx integration shipped; Unix-only live-session guard called out. |
+| ccr tool card | Yes. `v`-to-agx integration shipped, missing-agx behavior stated; Unix-only live-session guard called out. |
 | agx tool card | Yes. agx-py/agx-wasm status caveated; `--jump-to` / `doctor` / `agx-mcp` / `subagents` shipped; claim check scoped per Gap 10. |
 | sift tool card | Yes. `state` / `export` / `doctor` / `fsck` shipped; agent-first thesis tagged unvalidated. |
 | holdout tool card | Yes. One confirmed false-green, not a measured rate; threat model stated. |
@@ -314,10 +329,10 @@ sift, alerts without `--live`) needs its PR merged first.
    session index is the most obvious machine surface the suite is
    missing. Agents today can&rsquo;t ask ccr "which session has the
    thread about X?" programmatically.
-3. **ccr: `docs/agent-guide.md`** (Gap 1). Brings ccr to parity with
-   agx / sift for agent discoverability.
-4. **All three: `--ai-help` flag** (Gap 1). Prints the agent guide
-   to stdout for discovery without a browser.
+3. **ccr and holdout: `docs/agent-guide.md`** (Gap 1). Brings both to
+   parity with agx / sift for agent discoverability.
+4. **ccr, agx, holdout: AI-help dump** (Gap 1). Prints the agent guide
+   to stdout for discovery without a browser; `sift ai-help` ships.
 5. **One downstream consumer** (Gap 3). Pick the smallest of the
    three candidates; ship it; its bugs become the feedback loop that
    tests the stability commitments.
