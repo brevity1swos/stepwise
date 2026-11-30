@@ -21,16 +21,29 @@ concurrency:
 jobs:
   links:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # crates.io serves 404 to clients that don't ask for HTML.
+      LYCHEE_ARGS: >-
+        --no-progress
+        --header 'Accept: text/html'
+        --exclude '^https://brevity1swos\.github\.io/'
+        index.html README.md docs/gaps.md
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+      - id: first
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          # crates.io serves 404 to clients that don't ask for HTML.
-          args: >-
-            --no-progress
-            --header 'Accept: text/html'
-            --exclude '^https://brevity1swos\.github\.io/'
-            index.html README.md docs/gaps.md
+          args: ${{ env.LYCHEE_ARGS }}
+          fail: false
+      # lychee gives up on a 503 after one request, whatever --max-retries
+      # says, and github.com returns them in bursts. Only a second failure counts.
+      - if: steps.first.outputs.exit_code != '0'
+        run: sleep 120
+      - if: steps.first.outputs.exit_code != '0'
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: ${{ env.LYCHEE_ARGS }}
           fail: true
 
   deploy:
