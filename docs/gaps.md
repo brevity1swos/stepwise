@@ -26,8 +26,8 @@ commit / PR. When the page adds a new claim, the claim must come with
 its gap row here — the landing page is not allowed to be ahead of
 this document.
 
-**Last audited:** 2026-12-04 for ccr 0.2.10 (`v` now feature-detects
-agx, Gap 7) and the sift export decision (schema now experimental, Gap 3). Previous: 2026-11-30 against crates.io (ccr 0.2.9, agx-tui 0.4.0,
+**Last audited:** 2026-12-04 for ccr 0.2.11 (OpenCode backend, open-in,
+keyword search; MSRV 1.89), ccr 0.2.10 (`v` now feature-detects agx, Gap 7) and the sift export decision (schema now experimental, Gap 3). Previous: 2026-11-30 against crates.io (ccr 0.2.9, agx-tui 0.4.0,
 agx-mcp 0.2.5, sift-tui 0.1.1, holdout 0.1.1) and the release-tag
 sources: ccr `v` is not feature-detected (Gap 7); `sift accept
 --by-commit` is a dry run without `--apply`; sift `ai-help`, CLAUDE.md

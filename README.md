@@ -61,7 +61,8 @@ attributes on its `<img>` in `index.html` to keep layout shift at zero.
   (`ccr/README.md`, `agx/README.md`, `sift/README.md`, `holdout/README.md`). Keep ship-status
   claims honest — current gaps are tracked in `docs/gaps.md`.
 - Install / status, current as of this revision:
-  - **ccr** — `cargo install ccr` (crates.io, v0.2.x). Nicknames + bookmarks,
+  - **ccr** — `cargo install ccr` (crates.io, v0.2.x). Claude Code, Codex,
+    Gemini CLI, and OpenCode. Keyword search, open-in hand-off, nicknames + bookmarks,
     live-session detection, scriptable CLI (`list` / `path` / `show` /
     `export --format json` / `stats`). Never modifies session files.
   - **agx** — `cargo install agx-tui` (crates.io, v0.4.x; the binary is `agx`).
