@@ -26,8 +26,8 @@ commit / PR. When the page adds a new claim, the claim must come with
 its gap row here — the landing page is not allowed to be ahead of
 this document.
 
-**Last audited:** 2026-12-04 for ccr 0.2.10: `v` now feature-detects
-agx (Gap 7). Previous: 2026-11-30 against crates.io (ccr 0.2.9, agx-tui 0.4.0,
+**Last audited:** 2026-12-04 for ccr 0.2.10 (`v` now feature-detects
+agx, Gap 7) and the sift export decision (schema now experimental, Gap 3). Previous: 2026-11-30 against crates.io (ccr 0.2.9, agx-tui 0.4.0,
 agx-mcp 0.2.5, sift-tui 0.1.1, holdout 0.1.1) and the release-tag
 sources: ccr `v` is not feature-detected (Gap 7); `sift accept
 --by-commit` is a dry run without `--apply`; sift `ai-help`, CLAUDE.md
@@ -103,7 +103,7 @@ schemas.&rdquo;
 | `agx subagents --json` | [agx/docs/agent-guide.md](https://github.com/brevity1swos/agx/blob/main/docs/agent-guide.md) | &mdash; open | stated in agent guide | **shipped** (v0.3.x) |
 | `agx --export trajectory-openai` | described in `eval-integration.md` | &mdash; | documented | v0.1.x |
 | `agx-core` public API | stability.md | Cargo SemVer | pre-1.0 | v0.1.x |
-| `sift export --format json` | [sift/docs/export-schema.md](https://github.com/brevity1swos/sift/blob/main/docs/export-schema.md) | `sift_export_version: 1` | versioned; untested by a consumer (Gap 3) | **shipped** (v0.1.x) |
+| `sift export --format json` | [sift/docs/export-schema.md](https://github.com/brevity1swos/sift/blob/main/docs/export-schema.md) | `sift_export_version: 1` | dropped 2026-12-04; experimental (Gap 3 kill criterion) | **shipped** (v0.1.x) |
 | `sift state --at-turn N --json` | agent-guide.md | &mdash; | &mdash; | **shipped** (v0.1.x) |
 | `ccr export <id> --format json` | &mdash; open | &mdash; open | &mdash; open | **shipped**, unversioned |
 | `ccr list --json` (proposed) | &mdash; open | &mdash; | &mdash; | not shipped &mdash; `ccr list` today emits plain text only |
@@ -145,11 +145,12 @@ Candidate consumers that would close this gap:
 
 **Kill criterion from sift ROADMAP 1.7.2:** if `sift export --format
 json` has no consumer within 6 months of shipping, sift drops its
-schema-stability commitment. **Decision due:** the export landed on sift
-`main` on 2026-04-19 and was first published in sift-tui 0.1.0 on
-2026-06-06, so the window closes 2026-12-06 counted from publication and
-closed 2026-10-19 counted from the merge. No consumer exists as of this
-audit.
+schema-stability commitment. **Triggered 2026-12-04:** the export was
+first published in sift-tui 0.1.0 on 2026-06-06 and no consumer shipped
+before the window closed on 2026-12-06, so
+[sift/docs/export-schema.md](https://github.com/brevity1swos/sift/blob/main/docs/export-schema.md)
+now marks the schema experimental. A consumer that ships and needs
+stability is the signal to restore it.
 
 ---
 
