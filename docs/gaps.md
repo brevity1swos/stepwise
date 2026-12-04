@@ -26,7 +26,8 @@ commit / PR. When the page adds a new claim, the claim must come with
 its gap row here — the landing page is not allowed to be ahead of
 this document.
 
-**Last audited:** 2026-11-30 against crates.io (ccr 0.2.9, agx-tui 0.4.0,
+**Last audited:** 2026-12-04 for ccr 0.2.10: `v` now feature-detects
+agx (Gap 7). Previous: 2026-11-30 against crates.io (ccr 0.2.9, agx-tui 0.4.0,
 agx-mcp 0.2.5, sift-tui 0.1.1, holdout 0.1.1) and the release-tag
 sources: ccr `v` is not feature-detected (Gap 7); `sift accept
 --by-commit` is a dry run without `--apply`; sift `ai-help`, CLAUDE.md
@@ -210,13 +211,13 @@ envelopes instead of human prose.
 ## Gap 7 — Feature detection and graceful degradation
 
 **Claim (design rule):** a missing sibling means a status-bar install
-hint, not a hard failure. The page names ccr&rsquo;s `v` as the exception.
+hint, not a hard failure. ccr&rsquo;s `v` and sift&rsquo;s `t` both follow it.
 
 **Reality:**
 
-- ccr&rsquo;s `v`-to-agx hand-off is **not** feature-detected (checked in
-  ccr 0.2.9): `v` closes the picker and spawns agx; if agx is missing,
-  ccr exits with an error that includes an install link.
+- ccr&rsquo;s `v`-to-agx hand-off is feature-detected since ccr 0.2.10:
+  if agx is not on `PATH`, `v` stays in the picker and shows a footer
+  install hint. (0.2.9 and earlier exited with an error.)
 - sift&rsquo;s `t` is feature-detected: missing agx shows a status-bar
   install hint and stays in the TUI.
 - sift `doctor` ships (agx / rgx sibling detection, `--json`).
@@ -226,7 +227,7 @@ hint, not a hard failure. The page names ccr&rsquo;s `v` as the exception.
 - sift parses agx&rsquo;s version and checks it against a minimum (0.1.0).
   agx `doctor` reports sibling versions without a compat check.
 
-**Closes when:** ccr checks for agx before leaving the picker, and each tool ships a `doctor` (or equivalent) that
+**Closes when:** each tool ships a `doctor` (or equivalent) that
 probes for siblings on `PATH`, parses their `--version`, and reports
 whether each sibling&rsquo;s CLI surface meets the minimum-supported
 contract from `suite-conventions.md` §5 (kept in
@@ -306,7 +307,7 @@ sift, alerts without `--live`) needs its PR merged first.
 | Page section | Honest today? |
 |---|---|
 | Intro / thesis | Yes (recast as hypothesis, not shipped claim). |
-| ccr tool card | Yes. `v`-to-agx integration shipped, missing-agx behavior stated; Unix-only live-session guard called out. |
+| ccr tool card | Yes. `v`-to-agx integration shipped, missing-agx install hint stated; Unix-only live-session guard called out. |
 | agx tool card | Yes. agx-py/agx-wasm status caveated; `--jump-to` / `doctor` / `agx-mcp` / `subagents` shipped; claim check scoped per Gap 10. |
 | sift tool card | Yes. `state` / `export` / `doctor` / `fsck` shipped; agent-first thesis tagged unvalidated. |
 | holdout tool card | Yes. One confirmed false-green, not a measured rate; threat model stated. |
