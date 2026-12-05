@@ -30,7 +30,9 @@ The site is published with **GitHub Pages** by the `pages` workflow
   the second pass fail the run.
 - **Pushes to `main`** deploy only after the link check passes. Only
   `index.html` and `style.css` are published — no Jekyll, so README and
-  `docs/` are not rendered onto the site.
+  `docs/` are not rendered onto the site. If Pages rejects the deployment
+  (it sometimes fails with only "try again later"), the job waits three
+  minutes and deploys once more from a fresh artifact.
 - **Weekly (Monday 06:00 UTC)** the link check re-runs without deploying,
   because the demo GIFs and doc links point into sibling repos that can
   change without a push here. The same scheduled run re-enables the
